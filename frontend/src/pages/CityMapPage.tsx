@@ -94,13 +94,8 @@ export const CityMapPage: React.FC = () => {
       zoomControl: true,
     });
 
-    const tileUrl =
-      theme === "dark"
-        ? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-        : "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png";
-
-    const tiles = L.tileLayer(tileUrl, {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; CARTO',
+    const tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
       maxZoom: 19,
     }).addTo(map);
 
@@ -117,21 +112,15 @@ export const CityMapPage: React.FC = () => {
     };
   }, [mapboxToken]);
 
-  // Update Leaflet basemap tiles when light/dark theme toggles
+  // Apply dark-mode styling class on Leaflet container without reloading tiles
   useEffect(() => {
-    const map = leafletRef.current;
-    if (!map || mapboxToken) return;
-    if (tileLayerRef.current) {
-      map.removeLayer(tileLayerRef.current);
+    const container = mapContainerRef.current;
+    if (!container || mapboxToken) return;
+    if (theme === "dark") {
+      container.classList.add("leaflet-dark-tiles");
+    } else {
+      container.classList.remove("leaflet-dark-tiles");
     }
-    const tileUrl =
-      theme === "dark"
-        ? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-        : "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png";
-    tileLayerRef.current = L.tileLayer(tileUrl, {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; CARTO',
-      maxZoom: 19,
-    }).addTo(map);
   }, [theme, mapboxToken]);
 
   // Render markers & heatmap circles

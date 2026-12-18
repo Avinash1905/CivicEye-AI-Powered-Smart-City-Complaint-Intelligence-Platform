@@ -11,3 +11,7 @@
 .glass-card {
   @apply bg-white/90 dark:bg-navy-900/80 backdrop-blur-md border border-slate-200/80 dark:border-slate-800 rounded-2xl shadow-sm;
 }
+
+.leaflet-dark-tiles .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(90%);
+}
