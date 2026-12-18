@@ -44,6 +44,9 @@ export const Navbar: React.FC = () => {
               <MapPin className="w-4 h-4" /> City Map
             </span>
           </Link>
+          <Link to="/track" className={navLinkClass("/track")}>
+            Track ID
+          </Link>
           {user?.role_name === "citizen" && (
             <>
               <Link to="/dashboard" className={navLinkClass("/dashboard")}>
