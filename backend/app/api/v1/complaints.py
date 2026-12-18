@@ -107,6 +107,34 @@ def list_categories(db: Session = Depends(get_db)) -> list[CategoryOut]:
     return [CategoryOut.model_validate(c) for c in cats]
 
 
+@router.get("/track/{tracking_code}")
+def track_complaint_public(tracking_code: str, db: Session = Depends(get_db)) -> dict:
+    """Public privacy-safe complaint status lookup by tracking code."""
+    comp = db.scalar(select(Complaint).where(Complaint.tracking_code == tracking_code.strip().upper()))
+    if not comp:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Tracking code not found.")
+    return {
+        "tracking_code": comp.tracking_code,
+        "title": comp.title,
+        "category": comp.category.name if comp.category else "Other",
+        "status": comp.status,
+        "priority": comp.priority,
+        "severity_score": comp.severity_score,
+        "ward_or_zone": comp.ward_or_zone,
+        "created_at": comp.created_at.isoformat() if comp.created_at else None,
+        "resolved_at": comp.resolved_at.isoformat() if comp.resolved_at else None,
+        "timeline": [
+            {
+                "status": h.to_status,
+                "note": h.note,
+                "created_at": h.created_at.isoformat() if h.created_at else None,
+            }
+            for h in comp.status_history
+            if not h.is_internal
+        ],
+    }
+
+
 @router.get("", response_model=ComplaintListResponse)
 def list_complaints(
     status_filter: Optional[str] = Query(default=None, alias="status"),
