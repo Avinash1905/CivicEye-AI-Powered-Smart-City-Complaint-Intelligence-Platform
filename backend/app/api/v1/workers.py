@@ -25,6 +25,36 @@ class WorkerTaskUpdateRequest(BaseModel):
     resolution_notes: str | None = Field(default=None, max_length=2000)
 
 
+class WorkerAvailabilityRequest(BaseModel):
+    is_available: bool
+    current_latitude: float | None = Field(default=None, ge=-90.0, le=90.0)
+    current_longitude: float | None = Field(default=None, ge=-180.0, le=180.0)
+
+
+@router.patch("/availability")
+def update_worker_availability(
+    payload: WorkerAvailabilityRequest,
+    worker_user: User = Depends(require_roles(UserRoleName.WORKER)),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Allow a field worker to update availability and optional GPS coordinates."""
+    worker = db.scalar(select(FieldWorker).where(FieldWorker.user_id == worker_user.id))
+    if not worker:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Field worker profile not found.")
+    worker.is_available = payload.is_available
+    if payload.current_latitude is not None:
+        worker.current_latitude = payload.current_latitude
+    if payload.current_longitude is not None:
+        worker.current_longitude = payload.current_longitude
+    db.commit()
+    return {
+        "employee_code": worker.employee_code,
+        "is_available": worker.is_available,
+        "current_latitude": worker.current_latitude,
+        "current_longitude": worker.current_longitude,
+    }
+
+
 @router.get("", response_model=list[WorkerSummaryOut])
 def list_field_workers(
     _admin: User = Depends(require_roles(UserRoleName.ADMIN)),
