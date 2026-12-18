@@ -156,9 +156,8 @@ export const CityMapPage: React.FC = () => {
         <button
           type="button"
           onClick={() => setShowHeatmap((h) => !h)}
-          className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium border ${
-            showHeatmap ? "bg-electric-500 text-white border-electric-500" : "border-slate-200 dark:border-slate-700"
-          }`}
+          className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium border ${showHeatmap ? "bg-electric-500 text-white border-electric-500" : "border-slate-200 dark:border-slate-700"
+            }`}
         >
           <Layers className="w-3.5 h-3.5" /> {showHeatmap ? "Heatmap On" : "Heatmap Off"}
         </button>

@@ -18,10 +18,9 @@ export const Navbar: React.FC = () => {
   };
 
   const navLinkClass = (path: string) =>
-    `text-sm font-medium px-3 py-1.5 rounded-lg transition-colors ${
-      location.pathname === path
-        ? "bg-electric-500/10 text-electric-600 dark:text-teal-400"
-        : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+    `text-sm font-medium px-3 py-1.5 rounded-lg transition-colors ${location.pathname === path
+      ? "bg-electric-500/10 text-electric-600 dark:text-teal-400"
+      : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
     }`;
 
   return (

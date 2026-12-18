@@ -41,6 +41,14 @@ def test_citizen_registration_and_login(client):
     assert ref.status_code == 200
     assert ref.json()["access_token"]
 
+    # New user can sign in with mixed-case / whitespace email
+    login_resp = client.post(
+        "/api/v1/auth/login",
+        json={"email": " NewCitizen@Example.COM ", "password": "StrongPassword123!"},
+    )
+    assert login_resp.status_code == 200, login_resp.text
+    assert login_resp.json()["user"]["email"] == "newcitizen@example.com"
+
 
 def test_role_based_access_control(client):
     citizen_token = login_as(client, "citizen@civiceye.demo")
