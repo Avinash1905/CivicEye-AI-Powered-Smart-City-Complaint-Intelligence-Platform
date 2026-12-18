@@ -15,6 +15,7 @@ import { ComplaintDetailPage } from "./pages/ComplaintDetailPage";
 import { CityMapPage } from "./pages/CityMapPage";
 import { AdminDashboard } from "./pages/AdminDashboard";
 import { FieldWorkerDashboard } from "./pages/FieldWorkerDashboard";
+import { TrackComplaintPage } from "./pages/TrackComplaintPage";
 
 const queryClient = new QueryClient();
 
@@ -32,6 +33,7 @@ export const App: React.FC = () => (
                 <Route path="/register" element={<RegisterPage />} />
                 <Route path="/forgot-password" element={<ForgotPasswordPage />} />
                 <Route path="/map" element={<CityMapPage />} />
+                <Route path="/track" element={<TrackComplaintPage />} />
                 <Route
                   path="/dashboard"
                   element={
