@@ -21,6 +21,7 @@ from app.schemas.complaint import (
     SeverityOverrideRequest,
 )
 from app.services.audit import record_audit_log
+from app.workers.digest import find_sla_overdue_complaints
 
 router = APIRouter(prefix="/admin", tags=["Admin"])
 
@@ -229,3 +230,38 @@ def list_audit_logs(
     """Retrieve recent immutable audit log entries."""
     logs = db.scalars(select(AuditLog).order_by(AuditLog.created_at.desc()).limit(limit)).all()
     return [AuditLogOut.model_validate(log) for log in logs]
+
+
+@router.get("/sla-overdue")
+def list_sla_overdue(
+    _admin: User = Depends(require_roles(UserRoleName.ADMIN)),
+    db: Session = Depends(get_db),
+) -> dict:
+    """List open complaints that have exceeded their category SLA target."""
+    complaints = db.scalars(select(Complaint)).all()
+    items = find_sla_overdue_complaints(complaints)
+    return {"count": len(items), "items": items}
+
+
+@router.post("/duplicates/{duplicate_id}/dismiss")
+def dismiss_duplicate_candidate(
+    duplicate_id: uuid.UUID,
+    admin: User = Depends(require_roles(UserRoleName.ADMIN)),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Dismiss a flagged duplicate candidate as a distinct complaint."""
+    dup = db.get(DuplicateCandidate, duplicate_id)
+    if not dup:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Duplicate candidate not found.")
+    dup.status = DuplicateStatus.DISMISSED.value
+    dup.reviewed_by_id = admin.id
+    dup.review_note = "Dismissed by administrator."
+    record_audit_log(
+        db,
+        actor_id=admin.id,
+        action="admin.duplicate_dismissed",
+        resource_type="duplicate_candidate",
+        resource_id=str(dup.id),
+    )
+    db.commit()
+    return {"status": "dismissed", "id": str(dup.id)}
