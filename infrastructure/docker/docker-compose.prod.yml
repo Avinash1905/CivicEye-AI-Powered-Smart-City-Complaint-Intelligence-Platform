@@ -1,0 +1,12 @@
+services:
+  backend:
+    restart: always
+    environment:
+      APP_ENV: production
+      DEBUG: "false"
+  frontend:
+    restart: always
+  db:
+    restart: always
+  redis:
+    restart: always
