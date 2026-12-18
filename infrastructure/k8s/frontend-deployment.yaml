@@ -1,0 +1,19 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: civiceye-frontend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: civiceye-frontend
+  template:
+    metadata:
+      labels:
+        app: civiceye-frontend
+    spec:
+      containers:
+        - name: frontend
+          image: civiceye-frontend:latest
+          ports:
+            - containerPort: 80
