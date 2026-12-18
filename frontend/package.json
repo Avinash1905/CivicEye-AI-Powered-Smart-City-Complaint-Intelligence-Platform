@@ -22,7 +22,7 @@
     "recharts": "^2.15.0"
   },
   "devDependencies": {
-    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.1.0",
     "@types/mapbox-gl": "^3.4.1",
     "@types/react": "^18.3.18",
