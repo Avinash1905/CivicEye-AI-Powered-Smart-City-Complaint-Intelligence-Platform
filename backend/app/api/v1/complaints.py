@@ -330,6 +330,30 @@ def create_complaint(
     return _serialize_complaint(comp, include_internal=False)
 
 
+@router.get("/{complaint_id}/ai-analysis")
+def get_complaint_ai_analysis(
+    complaint_id: uuid.UUID,
+    _user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> list[dict]:
+    """Retrieve stored AI analysis results for a specific complaint."""
+    comp = db.get(Complaint, complaint_id)
+    if not comp:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Complaint not found.")
+    return [
+        {
+            "id": str(a.id),
+            "analysis_type": a.analysis_type,
+            "model_name": a.model_name,
+            "is_fallback": a.is_fallback,
+            "predicted_category": a.predicted_category,
+            "confidence": a.confidence,
+            "result_payload": a.result_payload,
+        }
+        for a in comp.ai_analyses
+    ]
+
+
 @router.get("/{complaint_id}", response_model=ComplaintOut)
 def get_complaint(
     complaint_id: uuid.UUID,
