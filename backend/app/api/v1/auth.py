@@ -56,11 +56,12 @@ def register(
     db: Session = Depends(get_db),
 ) -> TokenResponse:
     """Register a new citizen account and issue JWT tokens."""
-    existing = db.scalar(select(User).where(User.email == payload.email.lower()))
+    normalized_email = payload.email.strip().lower()
+    existing = db.scalar(select(User).where(User.email == normalized_email))
     if existing:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="An account with this email already exists.",
+            detail="An account with this email already exists. Please sign in instead.",
         )
 
     citizen_role = db.scalar(select(Role).where(Role.name == UserRoleName.CITIZEN.value))
@@ -70,7 +71,7 @@ def register(
         db.flush()
 
     user = User(
-        email=payload.email.lower(),
+        email=normalized_email,
         full_name=payload.full_name.strip(),
         phone=payload.phone,
         password_hash=hash_password(payload.password),
@@ -111,11 +112,17 @@ def login(
     db: Session = Depends(get_db),
 ) -> TokenResponse:
     """Authenticate user with email and password."""
-    user = db.scalar(select(User).where(User.email == payload.email.lower()))
-    if not user or not verify_password(payload.password, user.password_hash):
+    normalized_email = payload.email.strip().lower()
+    user = db.scalar(select(User).where(User.email == normalized_email))
+    if not user:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid email or password.",
+            detail="No account found with this email. Please create an account first.",
+        )
+    if not verify_password(payload.password, user.password_hash):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Incorrect password. Please try again or reset your password.",
         )
     if not user.is_active:
         raise HTTPException(
